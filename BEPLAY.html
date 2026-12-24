@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE:PLAY — BE:FIRST Fan Archive</title>
+  <style>
+    :root {
+      --bg-main: #0F171E;
+      --bg-card: #1A242F;
+      --bg-elev: #23303E;
+      --accent: #00A8E1;
+      --accent-hover: #24B8EC;
+      --text-main: #F3F6F9;
+      --text-muted: #9FB0C0;
+      --border: #2C3B4B;
+      --danger: #E5484D;
+      --ok: #2EB872;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Intro Screen */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at center, #18293A 0%, #090E13 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #intro-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-logo {
+      font-size: clamp(2.8rem, 9vw, 5.6rem);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #FFFFFF;
+      text-shadow: 0 0 36px rgba(0, 168, 225, 0.5);
+      cursor: pointer;
+      user-select: none;
+    }
+    .intro-logo span { color: var(--accent); }
+    .intro-enter-btn {
+      background: var(--accent);
+      color: #061018;
+      border: none;
+      padding: 11px 26px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .intro-enter-btn:hover { background: var(--accent-hover); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 30, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+    .brand span { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    nav a {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 4px 2px;
+      border-bottom: 2px solid transparent;
+    }
+    nav a:hover { color: #fff; border-bottom-color: var(--accent); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-elev);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #061018; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: rgba(229,72,77,0.15); border-color: var(--danger); color: #ff9fa3; }
+    .badge {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .badge.ok { border-color: var(--ok); color: #8ef0be; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 430px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero img.hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      filter: brightness(0.55) contrast(1.06);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, var(--bg-main) 6%, rgba(15,23,30,0.55) 55%, rgba(15,23,30,0.2) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      padding: 42px 24px 36px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; margin-bottom: 10px; }
+    .hero p { color: #dce6f0; font-size: 1rem; margin-bottom: 18px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Container & Sections */
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
+    section { margin-top: 40px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .section-head h2 { font-size: 1.3rem; font-weight: 800; }
+    .section-head small { color: var(--text-muted); font-size: 0.84rem; }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(250px, 1fr);
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .video-card {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .video-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .thumb {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #1b2a38, #0e161d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .play-pill {
+      background: rgba(15,23,30,0.85);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .card-body { padding: 11px 13px; }
+    .card-title { font-weight: 700; font-size: 0.95rem; }
+    .card-sub { color: var(--text-muted); font-size: 0.8rem; margin-top: 3px; }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .members-grid { grid-template-columns: 1fr; } }
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .member-photo { aspect-ratio: 4 / 5; background: #121a22; overflow: hidden; }
+    .member-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .member-meta { padding: 12px 14px; font-size: 0.85rem; }
+    .member-match { color: var(--ok); font-weight: 700; font-size: 0.78rem; }
+    .member-year { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 6px; }
+    .member-line { color: #d5dfe9; margin-top: 2px; }
+    .member-line span { color: var(--text-muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #061018; }
+    .disc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .disc-card {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .disc-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* Editor Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 13, 0.82);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .subtab {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab.active { background: var(--accent); border-color: var(--accent); color: #061018; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .editor-grid { grid-template-columns: 1fr; } }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .member-edit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="intro-screen" role="dialog" aria-label="BE:PLAY Intro">
+    <div class="intro-logo" id="intro-logo">BE:<span>PLAY</span></div>
+    <button class="intro-enter-btn" id="enter-home-btn" type="button">Masuk ke Beranda</button>
+  </div>
+
+  <header>
+    <div class="brand" id="brand-home">BE:<span>PLAY</span></div>
+    <nav id="top-nav"></nav>
+    <div class="header-actions">
+      <span id="live-badge" class="badge">Standby</span>
+      <button class="btn" id="replay-intro-btn" type="button">Intro</button>
+      <button class="btn btn-primary" id="btn-open-editor" type="button">Editor Mode</button>
+    </div>
+  </header>
+
+  <section class="hero" id="beranda">
+    <img id="hero-img" class="hero-bg" src="assets/BE_FIRST.jfif" alt="BE:FIRST" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='BE_FIRST.jfif';}" />
+    <div class="hero-content">
+      <div class="hero-tag" id="hero-tag">BMSG • BESTY ARCHIVE</div>
+      <h1 id="hero-title">BE:PLAY</h1>
+      <p id="hero-desc">Satu rumah buat semua kelakuan manis, vokal gila, koreo pecah, dan momen random BE:FIRST. Dari MV wajib tonton, konser bikin merinding, dan episode Moment BTS, sampai maraton diskografi, semua siap diputar BESTY!</p>
+      <div class="hero-cta">
+        <a id="hero-cta-link" class="btn btn-primary" href="https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl" target="_blank" rel="noopener">Putar MV</a>
+        <a class="btn" href="#discography">Diskografi</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="playlists">
+      <div class="section-head">
+        <h2>Playlists</h2>
+        <small>Klik kartu untuk langsung membuka playlist</small>
+      </div>
+      <div class="rail" id="playlist-rail"></div>
+    </section>
+
+    <section id="moments">
+      <div class="section-head">
+        <h2>Moment (BTS)</h2>
+        <small id="moment-count"></small>
+      </div>
+      <div class="rail" id="moment-rail"></div>
+    </section>
+
+    <section id="members">
+      <div class="section-head">
+        <h2>Members</h2>
+        <small id="members-count"></small>
+      </div>
+      <div class="members-grid" id="members-grid"></div>
+    </section>
+
+    <section id="discography">
+      <div class="section-head">
+        <h2>Diskografi</h2>
+        <small>Klik rilis untuk langsung membuka di Spotify</small>
+      </div>
+      <div class="tabs" id="disc-tabs"></div>
+      <div class="disc-grid" id="disc-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Fan-made archive — not affiliated with BMSG or BE:FIRST. Sinkronisasi langsung via Firebase RTDB / JSONBin.
+  </footer>
+
+  <!-- Full Editor Modal -->
+  <div class="modal-backdrop" id="editor-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>BE:PLAY Full Editor Mode</h3>
+        <button class="btn" id="close-editor" type="button">Tutup</button>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" data-pane="pane-hero" type="button">Hero &amp; Menu</button>
+        <button class="subtab" data-pane="pane-media" type="button">Playlists &amp; Moment</button>
+        <button class="subtab" data-pane="pane-members" type="button">Members &amp; Foto</button>
+        <button class="subtab" data-pane="pane-disc" type="button">Diskografi</button>
+        <button class="subtab" data-pane="pane-sync" type="button">Live Sync &amp; PIN</button>
+      </div>
+
+      <!-- Pane 1: Hero & Menu -->
+      <div class="pane active" id="pane-hero">
+        <div class="editor-grid">
+          <div class="field">
+            <label>Hero Tag</label>
+            <input type="text" id="edit-hero-tag" />
+          </div>
+          <div class="field">
+            <label>Hero Title</label>
+            <input type="text" id="edit-hero-title" />
+          </div>
+        </div>
+        <div class="editor-grid">
+          <div class="field">
+            <label>Hero Image URL / Path</label>
+            <input type="text" id="edit-hero-img" placeholder="https://... atau assets/BE_FIRST.jfif" />
+          </div>
+          <div class="field">
+            <label>Hero CTA Link</label>
+            <input type="text" id="edit-hero-cta" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Upload Foto Hero Langsung (tersimpan sebagai data URL di JSON/Live Sync)</label>
+          <input type="file" id="upload-hero-file" accept="image/*" />
+        </div>
+        <div class="field">
+          <label>Deskripsi Hero</label>
+          <textarea id="edit-hero-desc" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>Menu Navigasi (Label | Anchor)</label>
+          <div id="edit-nav"></div>
+          <button class="btn" id="add-nav-row" type="button">+ Tambah Menu</button>
+        </div>
+      </div>
+
+      <!-- Pane 2: Playlists & Moment -->
+      <div class="pane" id="pane-media">
+        <div class="field">
+          <label>Playlists (Judul | URL)</label>
+          <div id="edit-playlists"></div>
+          <button class="btn" id="add-playlist-row" type="button">+ Tambah Playlist</button>
+        </div>
+        <div class="field">
+          <label>Moment BTS (Judul | URL)</label>
+          <div id="edit-moments"></div>
+          <button class="btn" id="add-moment-row" type="button">+ Tambah Moment</button>
+        </div>
+      </div>
+
+      <!-- Pane 3: Members -->
+      <div class="pane" id="pane-members">
+        <div id="edit-members-list"></div>
+        <button class="btn" id="add-member-btn" type="button">+ Tambah Member</button>
+      </div>
+
+      <!-- Pane 4: Discography -->
+      <div class="pane" id="pane-disc">
+        <div id="edit-disc-rows"></div>
+        <button class="btn" id="add-disc-btn" type="button">+ Tambah Rilis Diskografi</button>
+      </div>
+
+      <!-- Pane 5: Live Sync & PIN -->
+      <div class="pane" id="pane-sync">
+        <div class="field">
+          <label>PIN Editor (opsional; dikunci di browser ini agar orang lain tidak asal buka)</label>
+          <input type="password" id="edit-pin" placeholder="Mis. 2026" />
+        </div>
+        <div class="editor-grid">
+          <div class="field">
+            <label>Provider Live Sync (Semua Orang)</label>
+            <select id="sync-provider" style="width:100%;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+              <option value="none">Lokal / JSON saja</option>
+              <option value="firebase">Firebase Realtime Database (REST)</option>
+              <option value="jsonbin">JSONBin.io</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Endpoint / Bin URL (tanpa .json di akhir untuk Firebase)</label>
+            <input type="text" id="sync-url" placeholder="https://xxx-default-rtdb.firebaseio.com/beplay atau https://api.jsonbin.io/v3/b/ID" />
+          </div>
+        </div>
+        <div class="field">
+          <label>API Key / X-Master-Key (opsional untuk Firebase public rules, wajib untuk JSONBin)</label>
+          <input type="text" id="sync-key" placeholder="Kosongkan jika Firebase rules terbuka / auth opsional" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button class="btn btn-primary" id="publish-live-btn" type="button">Publish ke Semua Orang</button>
+        <button class="btn" id="save-local-btn" type="button">Simpan Lokal</button>
+        <button class="btn" id="export-json-btn" type="button">Export JSON</button>
+        <label class="btn" style="cursor:pointer;">
+          Import JSON <input type="file" id="import-json-file" accept=".json" hidden />
+        </label>
+        <button class="btn btn-danger" id="reset-default-btn" type="button">Reset Default</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DATA = {
+      nav: [
+        { title: "Beranda", url: "#beranda" },
+        { title: "Playlists", url: "#playlists" },
+        { title: "Moment BTS", url: "#moments" },
+        { title: "Members", url: "#members" },
+        { title: "Diskografi", url: "#discography" }
+      ],
+      hero: {
+        tag: "BMSG • BESTY ARCHIVE",
+        title: "BE:PLAY",
+        desc: "Satu rumah buat semua kelakuan manis, vokal gila, koreo pecah, dan momen random BE:FIRST. Dari MV wajib tonton, konser bikin merinding, dan episode Moment BTS, sampai maraton diskografi, semua siap diputar BESTY!",
+        image: "assets/BE_FIRST.jfif",
+        ctaUrl: "https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl"
+      },
+      playlists: [
+        { title: "Musik Video", url: "https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl" },
+        { title: "Video Concert", url: "https://www.youtube.com/playlist?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l" },
+        { title: "You're My "BESTY"", url: "https://www.youtube.com/playlist?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3" }
+      ],
+      moments: [
+        { title: "Moment #01", url: "https://youtu.be/GrQ6JedhXB4?si=tSkvGvQYMCw8HeEo" },
+        { title: "Moment #02", url: "https://youtu.be/TZoUbPcxd9I?si=bAHAsnS_DJ6CS1nM" },
+        { title: "Moment #03", url: "https://youtu.be/pa0JrxPmNk8?si=lVnHCu4FaxIshfbN" },
+        { title: "Moment #04", url: "https://youtu.be/f0JCkm8k4Uk?si=HzQ_l-W0NZZ3hCZo" },
+        { title: "Moment #05", url: "https://youtu.be/f1tRpntwAGA?si=nMAPj_UKjN7EU8hG" },
+        { title: "Moment #06", url: "https://youtu.be/coW3-AFN8zY?si=3qfCFt6lJl9Yvy8y" },
+        { title: "Moment #07", url: "https://youtu.be/53U5ToCXZl4?si=Zyd3DYRAy3mXaCMp" },
+        { title: "Moment #08", url: "https://youtu.be/2-BhZ71Ld4k?si=EP6G5I5sFtDqLung" },
+        { title: "Moment #09", url: "https://youtu.be/cNSYNQbZYgA?si=gHvaWgvwzvvZlA6O" },
+        { title: "Moment #10", url: "https://youtu.be/zyzIgyt3IUw?si=MnugfPG1k4rjir3C" },
+        { title: "Moment #11", url: "https://youtu.be/05WMLJcHr4c?si=ajE7flZ4RSTXTIwO" },
+        { title: "Moment #12", url: "https://youtu.be/fNZnoG2zGC4?si=oUIWGso63UfnllYY" },
+        { title: "Moment #13", url: "https://youtu.be/VJsSniic_Kg?si=651G74iAwmVy83pX" },
+        { title: "Moment #14", url: "https://youtu.be/OS1Ji2e_4-s?si=sOHpF8QMnrvYFhYm" },
+        { title: "Moment #15", url: "https://youtu.be/HPg15j9Y8nk?si=NbUnCwMw7eQ3jmEP" },
+        { title: "Moment #16", url: "https://youtu.be/ERhejwMQ_xk?si=eQK3v_-Iyo3H9aQD" },
+        { title: "Moment #17", url: "https://youtu.be/7UuC4j3bgGw?si=tg_cc2OGLysscvLi" },
+        { title: "Moment #18", url: "https://youtu.be/sJCvpqM2Mi8?si=5jEXou4IRXhxwSa9" },
+        { title: "Moment #19", url: "https://youtu.be/a1b50_ht97c?si=2RXYthmPrTYMLOQh" },
+        { title: "Moment #20", url: "https://youtu.be/NEaiI_FtemQ?si=jcmnynxcFuBI3XSv" },
+        { title: "Moment #21", url: "https://youtu.be/3iVN0eSueco?si=gXeincGFHftUZ5nA" }
+      ],
+      members: [
+        { match: "BESTY PICK", year: "2021", name: "Ikegame Junon", stage: "JUNON", birthday: "May 23, 1998", nationality: "Japanese", mbti: "—", emoji: "🦒", photo: "assets/JUNON.jfif" },
+        { match: "BESTY PICK", year: "2021", name: "Kamimura Leo", stage: "LEO", birthday: "September 8, 1998", nationality: "Japanese", mbti: "—", emoji: "🦁", photo: "assets/LEO.jfif" },
+        { match: "BESTY PICK", year: "2021", name: "Shimao Sota", stage: "SOTA", birthday: "January 18, 2001", nationality: "Japanese", mbti: "—", emoji: "🐉", photo: "assets/SOTA_2.jfif" },
+        { match: "BESTY PICK", year: "2021", name: "Hirose Manato", stage: "MANATO", birthday: "April 29, 2001", nationality: "Japanese", mbti: "—", emoji: "🐍", photo: "assets/MANATO.jfif" },
+        { match: "BESTY PICK", year: "2021", name: "Kubo Shunto", stage: "SHUNTO", birthday: "September 1, 2003", nationality: "Japanese", mbti: "—", emoji: "🐐", photo: "assets/SHUNTO.jfif" },
+        { match: "BESTY PICK", year: "2021", name: "Kuroda Ryuhei", stage: "RYUHEI", birthday: "November 7, 2006", nationality: "Japanese", mbti: "—", emoji: "🐶", photo: "assets/RYUHEI.jfif" }
+      ],
+      discography: [
+        { category: "Albums", title: "BE:4U", year: "2026", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Albums", title: "BE:ST", year: "2025", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Albums", title: "2:BE", year: "2024", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Albums", title: "BE:1", year: "2022", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "EPs", title: "WATCH ME", year: "2026", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Singles", title: "Dance on Christmas", year: "2026", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Singles", title: "Masterplan", year: "2024", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" },
+        { category: "Singles", title: "Gifted.", year: "2021", url: "https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" }
+      ]
+    };
+
+    const STORAGE_KEY = "beplay_data_v3";
+    const SYNC_KEY = "beplay_sync_cfg_v1";
+    const PIN_KEY = "beplay_pin_v1";
+
+    let stateData = structuredClone(DEFAULT_DATA);
+    let activeDiscTab = "All";
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    function getSyncCfg() {
+      try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch { return null; }
+    }
+    function setBadge(text, ok = false) {
+      const b = document.getElementById("live-badge");
+      b.textContent = text;
+      b.classList.toggle("ok", ok);
+    }
+
+    async function fetchRemoteData(cfg) {
+      if (!cfg || !cfg.url || cfg.provider === "none") return null;
+      if (cfg.provider === "firebase") {
+        const base = cfg.url.replace(/\.json$/, "");
+        const auth = cfg.key ? `?auth=${encodeURIComponent(cfg.key)}` : "";
+        const res = await fetch(`${base}.json${auth}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Firebase GET gagal");
+        return await res.json();
+      }
+      if (cfg.provider === "jsonbin") {
+        const res = await fetch(`${cfg.url.replace(/\/$/, "")}/latest`, {
+          headers: cfg.key ? { "X-Master-Key": cfg.key } : {}
+        });
+        if (!res.ok) throw new Error("JSONBin GET gagal");
+        const j = await res.json();
+        return j.record || null;
+      }
+      return null;
+    }
+
+    async function pushRemoteData(cfg, data) {
+      if (!cfg || !cfg.url || cfg.provider === "none") throw new Error("Atur Live Sync di tab Live Sync & PIN dulu.");
+      if (cfg.provider === "firebase") {
+        const base = cfg.url.replace(/\.json$/, "");
+        const auth = cfg.key ? `?auth=${encodeURIComponent(cfg.key)}` : "";
+        const res = await fetch(`${base}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error("Firebase PUT gagal");
+        return;
+      }
+      if (cfg.provider === "jsonbin") {
+        const res = await fetch(cfg.url, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...(cfg.key ? { "X-Master-Key": cfg.key } : {})
+          },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error("JSONBin PUT gagal");
+      }
+    }
+
+    async function loadInitialData() {
+      const cfg = getSyncCfg();
+      if (cfg && cfg.provider !== "none") {
+        try {
+          const remote = await fetchRemoteData(cfg);
+          if (remote && typeof remote === "object") {
+            stateData = { ...structuredClone(DEFAULT_DATA), ...remote };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+            setBadge("Live Sync", true);
+            renderAll();
+            return;
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+      const local = localStorage.getItem(STORAGE_KEY);
+      if (local) {
+        try {
+          stateData = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(local) };
+          setBadge("Lokal");
+        } catch {}
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      const navList = Array.isArray(stateData.nav) && stateData.nav.length ? stateData.nav : DEFAULT_DATA.nav;
+      document.getElementById("top-nav").innerHTML = navList.map(n => `<a href="${escapeAttr(n.url)}">${escapeHtml(n.title)}</a>`).join("");
+
+      document.getElementById("hero-tag").textContent = stateData.hero.tag || "BMSG • BESTY ARCHIVE";
+      document.getElementById("hero-title").textContent = stateData.hero.title || "BE:PLAY";
+      document.getElementById("hero-desc").textContent = stateData.hero.desc || "";
+      document.getElementById("hero-cta-link").href = stateData.hero.ctaUrl || "#playlists";
+      const heroImg = document.getElementById("hero-img");
+      heroImg.dataset.fb = "0";
+      heroImg.src = stateData.hero.image || "assets/BE_FIRST.jfif";
+
+      document.getElementById("playlist-rail").innerHTML = stateData.playlists.map(item => `
+        <a class="video-card" href="${escapeAttr(item.url)}" target="_blank" rel="noopener">
+          <div class="thumb"><span class="play-pill">▶ Play</span></div>
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(item.title)}</div>
+            <div class="card-sub">BE:FIRST Official Playlist</div>
+          </div>
+        </a>
+      `).join("");
+
+      document.getElementById("moment-count").textContent = `${stateData.moments.length} video`;
+      document.getElementById("moment-rail").innerHTML = stateData.moments.map(item => `
+        <a class="video-card" href="${escapeAttr(item.url)}" target="_blank" rel="noopener">
+          <div class="thumb"><span class="play-pill">▶ Moment</span></div>
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(item.title)}</div>
+            <div class="card-sub">Behind The Scenes</div>
+          </div>
+        </a>
+      `).join("");
+
+      document.getElementById("members-count").textContent = `${stateData.members.length} member`;
+      document.getElementById("members-grid").innerHTML = stateData.members.map(m => {
+        const baseName = (m.photo || "").split("/").pop();
+        return `
+          <article class="member-card">
+            <div class="member-photo">
+              <img src="${escapeAttr(m.photo)}" alt="${escapeAttr(m.stage)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeAttr(baseName)}';}" />
+            </div>
+            <div class="member-meta">
+              <div class="member-match">${escapeHtml(m.match)}</div>
+              <div class="member-year">${escapeHtml(m.year)}</div>
+              <div class="member-line"><span>Name:</span> ${escapeHtml(m.name)}</div>
+              <div class="member-line"><span>Stage Name:</span> ${escapeHtml(m.stage)}</div>
+              <div class="member-line"><span>Birthday:</span> ${escapeHtml(m.birthday)}</div>
+              <div class="member-line"><span>Nationality:</span> ${escapeHtml(m.nationality)}</div>
+              <div class="member-line"><span>MBTI:</span> ${escapeHtml(m.mbti)}</div>
+              <div class="member-line"><span>Emoji:</span> ${escapeHtml(m.emoji)}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      renderDiscography();
+    }
+
+    function renderDiscography() {
+      const cats = ["All", ...new Set(stateData.discography.map(d => d.category || "Releases"))];
+      if (!cats.includes(activeDiscTab)) activeDiscTab = "All";
+      const tabsEl = document.getElementById("disc-tabs");
+      tabsEl.innerHTML = cats.map(c => `<button class="tab-btn ${c === activeDiscTab ? "active" : ""}" data-cat="${escapeAttr(c)}" type="button">${escapeHtml(c)}</button>`).join("");
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => { btn.onclick = () => { activeDiscTab = btn.dataset.cat; renderDiscography(); }; });
+      const items = activeDiscTab === "All" ? stateData.discography : stateData.discography.filter(d => (d.category || "Releases") === activeDiscTab);
+      document.getElementById("disc-grid").innerHTML = items.map(d => `
+        <a class="disc-card" href="${escapeAttr(d.url)}" target="_blank" rel="noopener">
+          <div class="card-sub">${escapeHtml(d.category)} • ${escapeHtml(d.year)}</div>
+          <div class="card-title" style="margin-top:4px;">${escapeHtml(d.title)}</div>
+        </a>
+      `).join("");
+    }
+
+    // Intro
+    const introScreen = document.getElementById("intro-screen");
+    function enterHome() { introScreen.classList.add("hide"); document.getElementById("beranda").scrollIntoView({ behavior: "smooth" }); }
+    document.getElementById("enter-home-btn").onclick = enterHome;
+    document.getElementById("intro-logo").onclick = enterHome;
+    document.getElementById("replay-intro-btn").onclick = () => introScreen.classList.remove("hide");
+    document.getElementById("brand-home").onclick = () => document.getElementById("beranda").scrollIntoView({ behavior: "smooth" });
+
+    // Subtabs
+    document.querySelectorAll(".subtab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.pane).classList.add("active");
+      };
+    });
+
+    function renderLinkRows(containerId, list, p1, p2) {
+      document.getElementById(containerId).innerHTML = list.map(item => `
+        <div class="item-row">
+          <input type="text" class="row-title" value="${escapeAttr(item.title)}" placeholder="${p1}" />
+          <input type="text" class="row-url" value="${escapeAttr(item.url)}" placeholder="${p2}" />
+          <button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    function renderMemberEditors(list) {
+      document.getElementById("edit-members-list").innerHTML = list.map((m, idx) => `
+        <div class="member-edit-card" data-m-idx="${idx}">
+          <div class="editor-grid">
+            <div class="field"><label>Stage Name</label><input type="text" class="m-stage" value="${escapeAttr(m.stage)}" /></div>
+            <div class="field"><label>Full Name</label><input type="text" class="m-name" value="${escapeAttr(m.name)}" /></div>
+            <div class="field"><label>Birthday</label><input type="text" class="m-bday" value="${escapeAttr(m.birthday)}" /></div>
+            <div class="field"><label>Emoji &amp; MBTI</label><div style="display:flex;gap:8px;"><input type="text" class="m-emoji" value="${escapeAttr(m.emoji)}" placeholder="Emoji" /><input type="text" class="m-mbti" value="${escapeAttr(m.mbti)}" placeholder="MBTI" /></div></div>
+          </div>
+          <div class="editor-grid">
+            <div class="field"><label>Foto URL / Path</label><input type="text" class="m-photo" value="${escapeAttr(m.photo)}" /></div>
+            <div class="field"><label>Upload Foto Member</label><input type="file" accept="image/*" onchange="handleMemberPhotoUpload(this)" /></div>
+          </div>
+          <button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus Member</button>
+        </div>
+      `).join("");
+    }
+
+    window.handleMemberPhotoUpload = function(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const card = input.closest(".member-edit-card");
+        card.querySelector(".m-photo").value = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("upload-hero-file").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById("edit-hero-img").value = r.result; };
+      r.readAsDataURL(f);
+    };
+
+    function renderDiscEditors(list) {
+      document.getElementById("edit-disc-rows").innerHTML = list.map(d => `
+        <div class="item-row" style="grid-template-columns: 0.8fr 1fr 0.7fr 1.4fr auto;">
+          <input type="text" class="d-cat" value="${escapeAttr(d.category)}" placeholder="Albums/EPs/Singles" />
+          <input type="text" class="d-title" value="${escapeAttr(d.title)}" placeholder="Judul" />
+          <input type="text" class="d-year" value="${escapeAttr(d.year)}" placeholder="Tahun" />
+          <input type="text" class="d-url" value="${escapeAttr(d.url)}" placeholder="URL Spotify" />
+          <button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    const editorModal = document.getElementById("editor-modal");
+    document.getElementById("btn-open-editor").onclick = () => {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (savedPin) {
+        const p = prompt("Masukkan PIN Editor:");
+        if (p !== savedPin) return alert("PIN salah.");
+      }
+      document.getElementById("edit-hero-tag").value = stateData.hero.tag || "";
+      document.getElementById("edit-hero-title").value = stateData.hero.title || "";
+      document.getElementById("edit-hero-img").value = stateData.hero.image || "";
+      document.getElementById("edit-hero-cta").value = stateData.hero.ctaUrl || "";
+      document.getElementById("edit-hero-desc").value = stateData.hero.desc || "";
+      renderLinkRows("edit-nav", stateData.nav || DEFAULT_DATA.nav, "Label", "#section");
+      renderLinkRows("edit-playlists", stateData.playlists, "Judul", "https://...");
+      renderLinkRows("edit-moments", stateData.moments, "Moment #...", "https://...");
+      renderMemberEditors(stateData.members);
+      renderDiscEditors(stateData.discography);
+
+      const cfg = getSyncCfg() || {};
+      document.getElementById("edit-pin").value = savedPin || "";
+      document.getElementById("sync-provider").value = cfg.provider || "none";
+      document.getElementById("sync-url").value = cfg.url || "";
+      document.getElementById("sync-key").value = cfg.key || "";
+      editorModal.classList.add("open");
+    };
+    document.getElementById("close-editor").onclick = () => editorModal.classList.remove("open");
+
+    function collectLinkRows(id) {
+      return [...document.querySelectorAll(`#${id} .item-row`)].map(r => ({
+        title: r.querySelector(".row-title").value.trim(),
+        url: r.querySelector(".row-url").value.trim()
+      })).filter(x => x.title && x.url);
+    }
+
+    function collectEditorState() {
+      const pin = document.getElementById("edit-pin").value.trim();
+      if (pin) localStorage.setItem(PIN_KEY, pin); else localStorage.removeItem(PIN_KEY);
+
+      const cfg = {
+        provider: document.getElementById("sync-provider").value,
+        url: document.getElementById("sync-url").value.trim(),
+        key: document.getElementById("sync-key").value.trim()
+      };
+      localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+
+      stateData.hero = {
+        tag: document.getElementById("edit-hero-tag").value.trim() || "BMSG • BESTY ARCHIVE",
+        title: document.getElementById("edit-hero-title").value.trim() || "BE:PLAY",
+        image: document.getElementById("edit-hero-img").value.trim() || "assets/BE_FIRST.jfif",
+        ctaUrl: document.getElementById("edit-hero-cta").value.trim() || "#playlists",
+        desc: document.getElementById("edit-hero-desc").value
+      };
+      const nav = collectLinkRows("edit-nav");
+      if (nav.length) stateData.nav = nav;
+      stateData.playlists = collectLinkRows("edit-playlists");
+      stateData.moments = collectLinkRows("edit-moments");
+
+      stateData.members = [...document.querySelectorAll("#edit-members-list .member-edit-card")].map(card => ({
+        match: "BESTY PICK",
+        year: "2021",
+        stage: card.querySelector(".m-stage").value.trim(),
+        name: card.querySelector(".m-name").value.trim(),
+        birthday: card.querySelector(".m-bday").value.trim(),
+        nationality: "Japanese",
+        emoji: card.querySelector(".m-emoji").value.trim() || "✨",
+        mbti: card.querySelector(".m-mbti").value.trim() || "—",
+        photo: card.querySelector(".m-photo").value.trim() || "assets/JUNON.jfif"
+      })).filter(m => m.stage || m.name);
+
+      stateData.discography = [...document.querySelectorAll("#edit-disc-rows .item-row")].map(r => ({
+        category: r.querySelector(".d-cat").value.trim() || "Singles",
+        title: r.querySelector(".d-title").value.trim(),
+        year: r.querySelector(".d-year").value.trim() || "2026",
+        url: r.querySelector(".d-url").value.trim()
+      })).filter(d => d.title && d.url);
+
+      renderAll();
+      return cfg;
+    }
+
+    document.getElementById("add-nav-row").onclick = () => document.getElementById("edit-nav").insertAdjacentHTML("beforeend", `<div class="item-row"><input type="text" class="row-title" placeholder="Label" /><input type="text" class="row-url" placeholder="#section" /><button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button></div>`);
+    document.getElementById("add-playlist-row").onclick = () => document.getElementById("edit-playlists").insertAdjacentHTML("beforeend", `<div class="item-row"><input type="text" class="row-title" placeholder="Judul" /><input type="text" class="row-url" placeholder="https://..." /><button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button></div>`);
+    document.getElementById("add-moment-row").onclick = () => document.getElementById("edit-moments").insertAdjacentHTML("beforeend", `<div class="item-row"><input type="text" class="row-title" placeholder="Moment #..." /><input type="text" class="row-url" placeholder="https://..." /><button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button></div>`);
+    document.getElementById("add-member-btn").onclick = () => {
+      const cur = [...document.querySelectorAll("#edit-members-list .member-edit-card")].map(card => ({
+        stage: card.querySelector(".m-stage").value, name: card.querySelector(".m-name").value, birthday: card.querySelector(".m-bday").value,
+        emoji: card.querySelector(".m-emoji").value, mbti: card.querySelector(".m-mbti").value, photo: card.querySelector(".m-photo").value
+      }));
+      cur.push({ stage: "MEMBER", name: "", birthday: "", emoji: "✨", mbti: "—", photo: "assets/BE_FIRST.jfif" });
+      renderMemberEditors(cur);
+    };
+    document.getElementById("add-disc-btn").onclick = () => document.getElementById("edit-disc-rows").insertAdjacentHTML("beforeend", `<div class="item-row" style="grid-template-columns: 0.8fr 1fr 0.7fr 1.4fr auto;"><input type="text" class="d-cat" placeholder="Albums/EPs/Singles" /><input type="text" class="d-title" placeholder="Judul" /><input type="text" class="d-year" placeholder="2026" /><input type="text" class="d-url" placeholder="https://..." /><button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">Hapus</button></div>`);
+
+    document.getElementById("save-local-btn").onclick = () => {
+      collectEditorState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+      setBadge("Lokal");
+      alert("Tersimpan di browser ini.");
+    };
+
+    document.getElementById("publish-live-btn").onclick = async () => {
+      const cfg = collectEditorState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+      try {
+        await pushRemoteData(cfg, stateData);
+        setBadge("Live Sync", true);
+        alert("Berhasil dipublish! Semua orang di link ini langsung dapat update.");
+      } catch (e) {
+        alert("Gagal publish: " + e.message);
+      }
+    };
+
+    document.getElementById("export-json-btn").onclick = () => {
+      collectEditorState();
+      const blob = new Blob([JSON.stringify(stateData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "be-play-data.json";
+      a.click();
+    };
+
+    document.getElementById("import-json-file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        stateData = { ...structuredClone(DEFAULT_DATA), ...parsed };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+        renderAll();
+        editorModal.classList.remove("open");
+        alert("JSON berhasil di-import.");
+      } catch { alert("File JSON tidak valid."); }
+    };
+
+    document.getElementById("reset-default-btn").onclick = () => {
+      if (!confirm("Reset semua data ke default?")) return;
+      stateData = structuredClone(DEFAULT_DATA);
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+      editorModal.classList.remove("open");
+    };
+
+    loadInitialData();
+  </script>
+</body>
+</html>
