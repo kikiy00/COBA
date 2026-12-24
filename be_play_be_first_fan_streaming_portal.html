@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE:PLAY — BE:FIRST Fan Streaming Portal</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            prime: {
+              bg: '#0F171E',
+              surface: '#16222C',
+              elevated: '#1D2C38',
+              cyan: '#00A8E1',
+              cyanHover: '#1FC1F8',
+              border: '#2B3E4E',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & horizontal rail polish */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0F171E;
+      color: #F3F6F9;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0F171E;
+      overflow-x: hidden;
+    }
+
+    .rail-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #2B3E4E transparent;
+    }
+    .rail-scroll::-webkit-scrollbar {
+      height: 7px;
+    }
+    .rail-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .rail-scroll::-webkit-scrollbar-thumb {
+      background: #2B3E4E;
+      border-radius: 9999px;
+    }
+    .rail-scroll::-webkit-scrollbar-thumb:hover {
+      background: #00A8E1;
+    }
+
+    .hero-vignette {
+      background:
+        linear-gradient(90deg, #0F171E 0%, rgba(15, 23, 30, 0.92) 42%, rgba(15, 23, 30, 0.35) 75%, rgba(15, 23, 30, 0.7) 100%),
+        linear-gradient(0deg, #0F171E 0%, rgba(15, 23, 30, 0.15) 45%, rgba(15, 23, 30, 0.75) 100%);
+    }
+
+    .card-glow:hover {
+      box-shadow: 0 12px 30px -8px rgba(0, 168, 225, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-prime-bg text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[80] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="flex items-center gap-2.5 bg-prime-elevated border border-prime-cyan/60 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium">
+      <span class="w-2.5 h-2.5 rounded-full bg-prime-cyan animate-pulse"></span>
+      <span id="toastText">Diperbarui</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-prime-bg/90 backdrop-blur-md border-b border-prime-border/70">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-6 lg:gap-8 min-w-0">
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-prime-cyan to-sky-700 flex items-center justify-center font-black text-prime-bg tracking-tighter shadow-lg shadow-prime-cyan/25">
+            B:P
+          </div>
+          <div class="leading-none">
+            <span class="text-lg font-extrabold tracking-tight text-white group-hover:text-prime-cyan transition-colors">BE:PLAY</span>
+            <span class="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-prime-cyan font-semibold">BESTY Archive</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-300">
+          <a href="#rails" class="hover:text-prime-cyan transition-colors">Videos</a>
+          <a href="#discography" class="hover:text-prime-cyan transition-colors">Diskografi</a>
+          <a href="#cast" class="hover:text-prime-cyan transition-colors">Member Info</a>
+        </nav>
+      </div>
+
+      <!-- Search + Local Photo Loader + Watchlist Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="relative hidden sm:block w-48 lg:w-60">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari video, era, member..."
+            class="w-full bg-prime-surface border border-prime-border focus:border-prime-cyan rounded-lg pl-9 pr-3 py-1.5 text-sm text-white placeholder-slate-400 outline-none transition-colors"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+
+        <label
+          for="localPhotoInput"
+          title="Muat foto lokal (.jfif/.jpg/.png) jika dibuka di luar folder aset"
+          class="inline-flex items-center gap-1.5 bg-prime-surface hover:bg-prime-elevated border border-prime-border hover:border-prime-cyan text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-prime-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden lg:inline">Load Foto</span>
+        </label>
+        <input id="localPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+
+        <button
+          id="openWatchlistBtn"
+          type="button"
+          class="inline-flex items-center gap-2 bg-prime-surface hover:bg-prime-elevated border border-prime-border hover:border-prime-cyan text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-prime-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>Watchlist</span>
+          <span id="watchlistCount" class="bg-prime-cyan text-prime-bg text-xs font-extrabold px-1.5 py-0.5 rounded-md">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Hero Banner (Monochrome Group Backdrop + Fun BE:FIRST-only Copy) -->
+    <section class="relative w-full min-h-[430px] sm:min-h-[500px] lg:min-h-[560px] flex items-end overflow-hidden border-b border-prime-border/60">
+      <img
+        id="heroGroupPhoto"
+        src="BE_FIRST.jfif"
+        alt="BE:FIRST 6 member camo leather group portrait"
+        onerror="this.style.display='none'"
+        class="absolute inset-0 w-full h-full object-cover object-top contrast-105"
+      />
+      <svg class="absolute inset-0 w-full h-full object-cover -z-10" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="1440" height="600" fill="#0F171E" />
+      </svg>
+      <div class="hero-vignette absolute inset-0"></div>
+
+      <div class="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pb-10 sm:pb-14 pt-20">
+        <div class="max-w-2xl space-y-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="bg-prime-cyan text-prime-bg px-2.5 py-1 rounded-md font-extrabold uppercase tracking-wider">BESTY MODE</span>
+            <span class="bg-prime-surface/90 border border-prime-border text-slate-200 px-2.5 py-1 rounded-md">BMSG / B-Me</span>
+            <span class="bg-prime-surface/90 border border-prime-border text-slate-200 px-2.5 py-1 rounded-md">6 Vocal &bull; Dance &bull; Rap Powerhouse</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white">
+            BE:PLAY <span class="text-prime-cyan">BE:FIRST</span>
+          </h1>
+
+          <p class="text-slate-100 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
+            Satu rumah buat semua kelakuan manis, vokal gila, koreo pecah, dan momen random BE:FIRST. Dari MV wajib tonton, konser bikin merinding, dan episode Moment BTS, sampai maraton diskografi, semua siap diputar BESTY!
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="heroWatchBtn"
+              type="button"
+              class="inline-flex items-center gap-2.5 bg-prime-cyan hover:bg-prime-cyanHover text-prime-bg font-extrabold px-6 py-3 rounded-xl shadow-lg shadow-prime-cyan/30 transition-all cursor-pointer"
+            >
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Watch Now</span>
+            </button>
+
+            <button
+              id="heroWatchlistBtn"
+              type="button"
+              class="inline-flex items-center gap-2 bg-prime-surface/95 hover:bg-prime-elevated border border-prime-border hover:border-prime-cyan text-white font-semibold px-5 py-3 rounded-xl transition-all cursor-pointer"
+            >
+              <svg class="w-5 h-5 text-prime-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span id="heroWatchlistLabel">Add to Watchlist</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horizontal Video Rails -->
+    <section id="rails" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-10">
+
+      <!-- 1. Musik Video Playlist -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-prime-cyan"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Musik Video</h2>
+            <span class="text-xs bg-prime-surface border border-prime-border text-slate-300 px-2.5 py-0.5 rounded-full">Official Playlist</span>
+          </div>
+        </div>
+        <div id="mvRail" class="flex gap-4 overflow-x-auto rail-scroll pb-3"></div>
+      </div>
+
+      <!-- 2. Video Concert Playlist -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-prime-cyan"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Video Concert</h2>
+            <span class="text-xs bg-prime-surface border border-prime-border text-slate-300 px-2.5 py-0.5 rounded-full">Live &amp; Stage</span>
+          </div>
+        </div>
+        <div id="concertRail" class="flex gap-4 overflow-x-auto rail-scroll pb-3"></div>
+      </div>
+
+      <!-- 3. You're My "BESTY" Playlist -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-prime-cyan"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">You&rsquo;re My &ldquo;BESTY&rdquo;</h2>
+            <span class="text-xs bg-prime-surface border border-prime-border text-slate-300 px-2.5 py-0.5 rounded-full">Fan Specials</span>
+          </div>
+        </div>
+        <div id="bestyRail" class="flex gap-4 overflow-x-auto rail-scroll pb-3"></div>
+      </div>
+
+      <!-- 4. Moment (21 BTS Videos) -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-prime-cyan"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Moment (BTS)</h2>
+            <span class="text-xs bg-prime-cyan/15 border border-prime-cyan/40 text-prime-cyan px-2.5 py-0.5 rounded-full font-semibold">21 Episodes</span>
+          </div>
+          <span id="momentMatchCount" class="text-xs text-slate-400">Menampilkan 21 video</span>
+        </div>
+        <div id="momentRail" class="flex gap-4 overflow-x-auto rail-scroll pb-3"></div>
+      </div>
+    </section>
+
+    <!-- Discography Hub (Spotify) -->
+    <section id="discography" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 border-t border-prime-border/60">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-prime-cyan font-bold">Catalog</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Diskografi BE:FIRST</h2>
+          <p class="text-sm text-slate-300 mt-1">Dibagi per kategori rilis seperti di Spotify—klik kartu untuk langsung memutar.</p>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="discoTabs" class="flex flex-wrap gap-2 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Releases Grid -->
+      <div id="discoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Member Info Section (3-Column Grid Inspired by bnd-flix2 Screenshot) -->
+    <section id="cast" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 border-t border-prime-border/60">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-prime-cyan font-bold">BE:FIRST Lineup</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Member Profiles</h2>
+          <p class="text-sm text-slate-300 mt-1">Kartu info singkat 6 member aktif—klik untuk buka detail trivia.</p>
+        </div>
+        <span class="text-xs text-slate-400">JUNON &bull; LEO &bull; SOTA &bull; MANATO &bull; SHUNTO &bull; RYUHEI</span>
+      </div>
+
+      <div id="castGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-prime-border/80 bg-prime-surface/60 mt-12">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-300">
+      <div class="space-y-1">
+        <p class="font-bold text-white text-sm">BE:PLAY <span class="text-prime-cyan">&bull;</span> Fan-made archive &mdash; not affiliated with BMSG or BE:FIRST</p>
+        <p class="text-slate-400">Inspirasi katalog: bnd-flix.carrd.co &amp; Prime Video UI.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl" target="_blank" rel="noopener" class="hover:text-prime-cyan">Musik Video</a>
+        <a href="https://www.youtube.com/playlist?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l" target="_blank" rel="noopener" class="hover:text-prime-cyan">Concert</a>
+        <a href="https://www.youtube.com/playlist?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3" target="_blank" rel="noopener" class="hover:text-prime-cyan">BESTY</a>
+        <a href="https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all" target="_blank" rel="noopener" class="hover:text-prime-cyan">Diskografi</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Video Player / Embed Modal -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-prime-surface border border-prime-border rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-prime-border">
+        <div class="min-w-0 pr-3">
+          <p id="videoModalCategory" class="text-[11px] uppercase tracking-wider text-prime-cyan font-bold"></p>
+          <h3 id="videoModalTitle" class="text-base sm:text-lg font-bold text-white truncate"></h3>
+        </div>
+        <button id="closeVideoModal" type="button" class="p-2 rounded-lg hover:bg-prime-elevated text-slate-300 hover:text-white cursor-pointer" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="aspect-video bg-black w-full">
+        <iframe
+          id="videoIframe"
+          class="w-full h-full"
+          src=""
+          title="BE:PLAY YouTube Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Cast & Trivia Modal -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-prime-surface border border-prime-border rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-prime-border">
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.2em] text-prime-cyan font-bold">Member Profile &amp; Trivia</span>
+          <h3 id="memberModalName" class="text-xl font-extrabold text-white"></h3>
+        </div>
+        <button id="closeMemberModal" type="button" class="p-2 rounded-lg hover:bg-prime-elevated text-slate-300 hover:text-white cursor-pointer" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="memberModalBody" class="p-6 space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Watchlist Drawer -->
+  <div id="watchlistDrawer" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-prime-surface border-l border-prime-border h-full flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-prime-border">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg font-extrabold text-white">My Watchlist</h3>
+          <span id="drawerCountBadge" class="text-xs font-bold bg-prime-cyan text-prime-bg px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <button id="closeWatchlistBtn" type="button" class="p-2 rounded-lg hover:bg-prime-elevated text-slate-300 hover:text-white cursor-pointer" aria-label="Tutup Watchlist">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="watchlistItems" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="p-4 border-t border-prime-border flex items-center justify-between gap-3">
+        <button id="clearWatchlistBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 cursor-pointer">
+          Kosongkan Watchlist
+        </button>
+        <button id="doneWatchlistBtn" type="button" class="bg-prime-cyan text-prime-bg font-bold text-sm px-4 py-2 rounded-lg cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (Playlists, 21 Moment BTS IDs, Discography, Cast)
+    // =========================================================================
+    const SPOTIFY_URL = 'https://open.spotify.com/intl-id/artist/4wCW8kZ8LL7QIdcE8EOKPP/discography/all';
+
+    const PLAYLIST_CARDS = {
+      mv: [
+        { id: 'pl-mv-main', title: 'BE:FIRST Official Music Videos', subtitle: 'Gifted., Bye-Good-Bye, Mainstream, Masterplan & lebihnya', badge: 'Playlist', member: 'All', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl' },
+        { id: 'pl-mv-era4u', title: 'BE:4U & WATCH ME Era Highlights', subtitle: 'Koleksi visual era 2025–2026 di playlist resmi', badge: 'Era 2026', member: 'SOTA', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl' },
+        { id: 'pl-mv-debut', title: 'Debut & Early Classics', subtitle: 'Shining One, Gifted., Boom Boom Back', badge: 'Archive', member: 'LEO', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FdEWKeXArhrUMu53Xb7ruxl' },
+      ],
+      concert: [
+        { id: 'pl-live-main', title: 'BE:FIRST Concert & Live Stages', subtitle: 'Rekaman panggung, tur arena & festival resmi', badge: 'Live', member: 'SHUNTO', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l' },
+        { id: 'pl-live-vocal', title: 'Vocal & Choreography Showcases', subtitle: 'Cuplikan performa penuh energi 6 member', badge: 'Stage', member: 'JUNON', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FcDNu8M5-tC-q1w7UuE-31l' },
+      ],
+      besty: [
+        { id: 'pl-besty-main', title: 'You\'re My "BESTY" Official', subtitle: 'Konten spesial untuk penggemar & momen apresiasi', badge: 'BESTY', member: 'RYUHEI', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3' },
+        { id: 'pl-besty-doc', title: 'Behind the Bond Collection', subtitle: 'Kedekatan member & pesan hangat untuk BESTY', badge: 'Special', member: 'MANATO', url: 'https://www.youtube.com/playlist?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3', embed: 'https://www.youtube.com/embed/videoseries?list=PLbnrvWONK6FcnT_u87ljOQ-n419GILIo3' },
+      ],
+    };
+
+    const MOMENT_IDS = [
+      'GrQ6JedhXB4', 'TZoUbPcxd9I', 'pa0JrxPmNk8', 'f0JCkm8k4Uk', 'f1tRpntwAGA',
+      'coW3-AFN8zY', '53U5ToCXZl4', '2-BhZ71Ld4k', 'cNSYNQbZYgA', 'zyzIgyt3IUw',
+      '05WMLJcHr4c', 'fNZnoG2zGC4', 'VJsSniic_Kg', 'OS1Ji2e_4-s', 'HPg15j9Y8nk',
+      'ERhejwMQ_xk', '7UuC4j3bgGw', 'sJCvpqM2Mi8', 'a1b50_ht97c', 'NEaiI_FtemQ',
+      '3iVN0eSueco',
+    ];
+
+    const MEMBER_TAGS = ['All', 'JUNON', 'LEO', 'SOTA', 'MANATO', 'SHUNTO', 'RYUHEI'];
+
+    const MOMENTS = MOMENT_IDS.map((videoId, idx) => ({
+      id: `moment-${videoId}`,
+      videoId,
+      title: `Moment #${String(idx + 1).padStart(2, '0')} — BTS`,
+      subtitle: `Behind-the-scenes archive (${videoId})`,
+      badge: 'BTS',
+      member: MEMBER_TAGS[(idx % 6) + 1],
+      url: `https://youtu.be/${videoId}`,
+      embed: `https://www.youtube.com/embed/${videoId}`,
+      thumb: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+    }));
+
+    const DISCOGRAPHY = {
+      'Albums': [
+        { title: 'BE:1', year: '2022', tag: 'Studio Album', tracks: 'Gifted., Bye-Good-Bye, Betrayal Game, Brave Generation' },
+        { title: '2:BE', year: '2024', tag: 'Studio Album', tracks: 'Mainstream, Masterplan, Boom Boom Back, Smile Again' },
+        { title: 'BE:ST', year: '2025', tag: 'Compilation', tracks: 'Rangkuman era debut hingga katalog terbaik' },
+        { title: 'BE:4U', year: '2026', tag: '4th Album', tracks: 'NOW U KNOW, BE:FIRST ALL DAY, Diva, Conbini, It\'s not a bad life' },
+      ],
+      'EPs & Mini Releases': [
+        { title: 'WATCH ME', year: '2026', tag: 'EP / Mini', tracks: 'BRUCE WAYNE (feat. Flo Milli, ATL Jacob), WATCH ME (feat. BIA), CAGLIOSTRO' },
+        { title: 'PAPER SCARS & DEAD EYES', year: '2026', tag: 'EP Highlights', tracks: 'PAPER SCARS, DEAD EYES EVERYWHERE (feat. ATL Jacob)' },
+      ],
+      'Singles & Digital Releases': [
+        { title: 'Shining One & Gifted.', year: '2021', tag: 'Pre-debut / Debut', tracks: 'Titik awal perjalanan BMSG / B-Me' },
+        { title: 'Boom Boom Back & Mainstream', year: '2023–2024', tag: 'Digital Singles', tracks: 'Chart topper J-pop & hip-hop crossover' },
+        { title: 'Spacecraft / Sailing & GRIT', year: '2025', tag: 'Singles', tracks: 'Eksplorasi elektronik & dinamika vokal' },
+        { title: 'Missing & Dance on Christmas', year: '2026', tag: 'Latest Singles', tracks: 'Rilisan musiman & katalog terbaru' },
+      ],
+      'Collabs & Special Versions': [
+        { title: 'Don\'t Wake Me Up', year: 'Collab', tag: 'feat. Jonas Blue', tracks: 'Versi kolaborasi elektronik internasional' },
+        { title: 'Hush-Hush & Royal', year: 'Collab', tag: 'feat. ATEEZ', tracks: 'Kolaborasi lintas grup & panggung global' },
+        { title: 'THE FIRST TAKE Sessions', year: 'Special', tag: 'Live Take', tracks: 'I Want You Back – From THE FIRST TAKE' },
+        { title: 'One of the BE:ST / Units', year: 'Archive', tag: 'Special Cuts', tracks: 'Eksplorasi warna vokal & unit' },
+      ],
+    };
+
+    const MEMBERS = [
+      {
+        name: 'JUNON',
+        fullName: 'Ikegame Junon',
+        matchTag: '99% BESTY Match',
+        year: '2021',
+        birth: 'May 23rd, 1998 (Oldest)',
+        nationality: 'Japanese',
+        height: '183.7 cm',
+        blood: 'A',
+        zodiac: 'Gemini',
+        mbti: 'Note: Unofficial / Varies',
+        emoji: '🦒',
+        role: 'High notes & falsetto clean pop',
+        photoFile: 'JUNON.jfif',
+        accent: 'from-sky-400/30 to-indigo-500/20',
+        funFact: 'Memiliki latar belakang keluarga musikal, tinggi badan tertinggi bersama Ryuhei, dan dikenal dengan kontrol falsetto yang jernih.',
+      },
+      {
+        name: 'LEO',
+        fullName: 'Kamimura Leo',
+        matchTag: '98% BESTY Match',
+        year: '2021',
+        birth: 'September 8th, 1998',
+        nationality: 'Japanese',
+        height: '179 cm',
+        blood: 'O',
+        zodiac: 'Virgo',
+        mbti: 'Note: Unofficial / Varies',
+        emoji: '🦁',
+        role: 'Vokal hangat & penghubung energi grup',
+        photoFile: 'LEO.jfif',
+        accent: 'from-cyan-400/30 to-teal-500/20',
+        funFact: 'Mantan trainee & backdancer sebelum THE FIRST; sering menjadi anchor emosional dan komunikator antar-member.',
+      },
+      {
+        name: 'SOTA',
+        fullName: 'Shimao Sota',
+        matchTag: '100% Groove Match',
+        year: '2021',
+        birth: 'January 18th, 2001',
+        nationality: 'Japanese',
+        height: '174 cm',
+        blood: 'AB',
+        zodiac: 'Capricorn',
+        mbti: 'Note: Unofficial / Varies',
+        emoji: '🐉',
+        role: 'Dance powerhouse & arah koreografi',
+        photoFile: 'SOTA_2.jfif',
+        accent: 'from-amber-400/30 to-orange-500/20',
+        funFact: 'Juara dunia hip-hop dance (4x World Hip Hop Dance Championship) dengan presisi groove yang menjadi ciri khas BE:FIRST.',
+      },
+      {
+        name: 'MANATO',
+        fullName: 'Hirose Manato',
+        matchTag: '98% R&B Match',
+        year: '2021',
+        birth: 'April 29th, 2001',
+        nationality: 'Japanese',
+        height: '173 cm',
+        blood: 'A',
+        zodiac: 'Taurus',
+        mbti: 'Note: Unofficial / Varies',
+        emoji: '🐻',
+        role: 'Rhythm control & R&B vocal',
+        photoFile: 'MANATO.jfif',
+        accent: 'from-emerald-400/30 to-cyan-500/20',
+        funFact: 'Pernah berlatih di AS sebelum audisi; dijuluki "boke" oleh member karena momen slip kata yang mengundang tawa.',
+      },
+      {
+        name: 'SHUNTO',
+        fullName: 'Kubo Shunto',
+        matchTag: '99% Rap Match',
+        year: '2021',
+        birth: 'September 1st, 2003',
+        nationality: 'Japanese',
+        height: '175 cm',
+        blood: 'O',
+        zodiac: 'Virgo',
+        mbti: 'Note: ENTP (Fan Wiki)',
+        emoji: '🦊',
+        role: 'Rap/groove khas & vokal berkarakter',
+        photoFile: 'SHUNTO.jfif',
+        accent: 'from-fuchsia-400/25 to-sky-500/20',
+        funFact: 'Memiliki pengalaman pra-debut termasuk duo GEMSTONE bersama Ryuhei; membawa tekstur rap yang spontan di atas beat.',
+      },
+      {
+        name: 'RYUHEI',
+        fullName: 'Kuroda Ryuhei',
+        matchTag: '99% Maknae Match',
+        year: '2021',
+        birth: 'November 7th, 2006 (Maknae)',
+        nationality: 'Japanese',
+        height: '183.7 cm',
+        blood: 'O',
+        zodiac: 'Scorpio',
+        mbti: 'Note: Unofficial / Varies',
+        emoji: '🦢',
+        role: 'Maknae, timbre unik & stage presence',
+        photoFile: 'RYUHEI.jfif',
+        accent: 'from-violet-400/30 to-cyan-500/20',
+        funFact: 'Termuda di grup dengan tinggi sejajar Junon (183,7 cm), menyukai manga dan kendo, serta punya daya tarik panggung matang.',
+      },
+    ];
+
+    // =========================================================================
+    // STATE, LOCAL PHOTO OVERRIDES & STORAGE
+    // =========================================================================
+    const state = {
+      searchQuery: '',
+      activeDiscoTab: 'Albums',
+      watchlist: [],
+      localPhotos: {},
+    };
+
+    function getPhotoSrc(fileName) {
+      return state.localPhotos[fileName] || fileName;
+    }
+
+    function handleLocalPhotoUpload(files) {
+      if (!files || !files.length) return;
+      let matched = 0;
+
+      Array.from(files).forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const lower = file.name.toLowerCase();
+
+        // Direct filename match
+        state.localPhotos[file.name] = url;
+
+        // Heuristic mapping for newly attached & legacy BE:FIRST files
+        if (lower.includes('be_first') || lower.includes('download (1).') || lower.includes('group')) {
+          state.localPhotos['BE_FIRST.jfif'] = url;
+          state.localPhotos['download (1).jfif'] = url;
+          const heroImg = document.getElementById('heroGroupPhoto');
+          if (heroImg) {
+            heroImg.src = url;
+            heroImg.style.display = 'block';
+          }
+          matched++;
+        } else if (lower.includes('sota')) {
+          state.localPhotos['SOTA_2.jfif'] = url;
+          state.localPhotos['SOTA.jfif'] = url;
+          matched++;
+        } else if (lower.includes('junon') || lower.includes('16')) {
+          state.localPhotos['JUNON.jfif'] = url;
+          matched++;
+        } else if (lower.includes('leo') || lower.includes('18')) {
+          state.localPhotos['LEO.jfif'] = url;
+          matched++;
+        } else if (lower.includes('manato') || lower.includes('16')) {
+          state.localPhotos['MANATO.jfif'] = url;
+          matched++;
+        } else if (lower.includes('shunto') || lower.includes('19')) {
+          state.localPhotos['SHUNTO.jfif'] = url;
+          matched++;
+        } else if (lower.includes('ryuhei') || lower.includes('17')) {
+          state.localPhotos['RYUHEI.jfif'] = url;
+          matched++;
+        }
+      });
+
+      renderCastGrid();
+      showToast(matched ? `${matched} foto BE:FIRST berhasil dimuat!` : `${files.length} foto lokal dimuat.`);
+    }
+
+    function loadWatchlist() {
+      try {
+        const saved = localStorage.getItem('beplay_watchlist_v1');
+        if (saved) state.watchlist = JSON.parse(saved);
+      } catch (err) {
+        state.watchlist = [];
+      }
+    }
+
+    function saveWatchlist() {
+      try {
+        localStorage.setItem('beplay_watchlist_v1', JSON.stringify(state.watchlist));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function matchesFilter(item) {
+      const q = state.searchQuery.trim().toLowerCase();
+      return !q || `${item.title} ${item.subtitle} ${item.member} ${item.badge}`.toLowerCase().includes(q);
+    }
+
+    function buildVideoCard(item, isMoment = false) {
+      const inWatchlist = state.watchlist.some((w) => w.id === item.id);
+      const thumbBg = isMoment
+        ? `<img src="${item.thumb}" alt="${item.title}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+        : `<div class="w-full h-full bg-gradient-to-br from-prime-elevated via-prime-surface to-[#0a1016] flex items-center justify-center">
+             <span class="text-2xl font-black tracking-tight text-prime-cyan/30">BE:PLAY</span>
+           </div>`;
+
+      return `
+        <article class="card-glow group shrink-0 w-64 sm:w-72 bg-prime-surface border border-prime-border hover:border-prime-cyan rounded-xl overflow-hidden flex flex-col transition-all">
+          <a href="${item.url}" target="_blank" rel="noopener" class="relative aspect-video bg-black overflow-hidden block">
+            ${thumbBg}
+            <div class="absolute inset-0 bg-gradient-to-t from-prime-bg/90 via-transparent to-black/30"></div>
+            <span class="absolute top-2.5 left-2.5 bg-prime-bg/90 border border-prime-cyan/50 text-prime-cyan text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
+              ${item.badge}
+            </span>
+            <span class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-prime-cyan text-prime-bg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+          </a>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+            <a href="${item.url}" target="_blank" rel="noopener" class="block">
+              <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-prime-cyan transition-colors">${item.title}</h3>
+              <p class="text-xs text-slate-400 line-clamp-1 mt-0.5">${item.subtitle}</p>
+            </a>
+            <div class="flex items-center justify-end pt-1">
+              <button
+                type="button"
+                data-watchlist-id="${item.id}"
+                class="watchlist-toggle text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                  inWatchlist
+                    ? 'bg-prime-cyan text-prime-bg border-prime-cyan'
+                    : 'bg-prime-elevated text-slate-200 border-prime-border hover:border-prime-cyan'
+                }"
+              >
+                ${inWatchlist ? 'Saved' : '+ Watchlist'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function getAllVideosMap() {
+      const map = new Map();
+      [...PLAYLIST_CARDS.mv, ...PLAYLIST_CARDS.concert, ...PLAYLIST_CARDS.besty, ...MOMENTS].forEach((v) => {
+        map.set(v.id, v);
+      });
+      return map;
+    }
+
+    function renderAllRails() {
+      const mvFiltered = PLAYLIST_CARDS.mv.filter(matchesFilter);
+      const concertFiltered = PLAYLIST_CARDS.concert.filter(matchesFilter);
+      const bestyFiltered = PLAYLIST_CARDS.besty.filter(matchesFilter);
+      const momentFiltered = MOMENTS.filter(matchesFilter);
+
+      document.getElementById('mvRail').innerHTML =
+        (mvFiltered.length ? mvFiltered : PLAYLIST_CARDS.mv).map((v) => buildVideoCard(v, false)).join('');
+      document.getElementById('concertRail').innerHTML =
+        (concertFiltered.length ? concertFiltered : PLAYLIST_CARDS.concert).map((v) => buildVideoCard(v, false)).join('');
+      document.getElementById('bestyRail').innerHTML =
+        (bestyFiltered.length ? bestyFiltered : PLAYLIST_CARDS.besty).map((v) => buildVideoCard(v, false)).join('');
+      document.getElementById('momentRail').innerHTML =
+        momentFiltered.length
+          ? momentFiltered.map((v) => buildVideoCard(v, true)).join('')
+          : `<div class="text-sm text-slate-400 py-6">Tidak ada video Moment yang cocok dengan filter saat ini.</div>`;
+
+      document.getElementById('momentMatchCount').textContent = `Menampilkan ${momentFiltered.length} dari 21 video`;
+
+      // Bind watchlist events
+      const videoMap = getAllVideosMap();
+      document.querySelectorAll('.watchlist-toggle').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const item = videoMap.get(btn.dataset.watchlistId);
+          if (item) toggleWatchlist(item);
+        });
+      });
+
+      syncHeroWatchlistButton();
+    }
+
+    function renderDiscography() {
+      const tabsEl = document.getElementById('discoTabs');
+      const gridEl = document.getElementById('discoGrid');
+      const categories = Object.keys(DISCOGRAPHY);
+
+      tabsEl.innerHTML = categories.map((cat) => {
+        const active = state.activeDiscoTab === cat;
+        return `
+          <button
+            type="button"
+            data-disco-tab="${cat}"
+            class="disco-tab px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
+              active
+                ? 'bg-prime-cyan text-prime-bg border-prime-cyan'
+                : 'bg-prime-surface text-slate-300 border-prime-border hover:border-prime-cyan hover:text-white'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('.disco-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeDiscoTab = btn.dataset.discoTab;
+          renderDiscography();
+        });
+      });
+
+      const items = DISCOGRAPHY[state.activeDiscoTab] || [];
+      gridEl.innerHTML = items.map((rel) => `
+        <a
+          href="${SPOTIFY_URL}"
+          target="_blank"
+          rel="noopener"
+          class="card-glow bg-prime-surface border border-prime-border hover:border-prime-cyan rounded-xl p-5 flex flex-col justify-between gap-4 transition-all group"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="bg-prime-elevated text-prime-cyan font-bold px-2.5 py-0.5 rounded-md border border-prime-border">${rel.tag}</span>
+              <span class="text-slate-400 font-medium">${rel.year}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white group-hover:text-prime-cyan transition-colors">${rel.title}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${rel.tracks}</p>
+          </div>
+          <div class="flex items-center justify-end text-xs font-semibold text-prime-cyan pt-2 border-t border-prime-border/60">
+            <span>&rarr;</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function renderCastGrid() {
+      const grid = document.getElementById('castGrid');
+      if (!grid) return;
+
+      grid.innerHTML = MEMBERS.map((m) => {
+        const src = getPhotoSrc(m.photoFile);
+        return `
+          <article
+            data-member="${m.name}"
+            class="member-card-trigger card-glow bg-[#1A242F] border border-prime-border hover:border-prime-cyan rounded-xl overflow-hidden flex flex-col transition-all cursor-pointer group"
+          >
+            <div class="relative aspect-[4/5] bg-[#101820] overflow-hidden">
+              <img
+                src="${src}"
+                alt="${m.name} — ${m.fullName}"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="hidden w-full h-full bg-gradient-to-br ${m.accent} flex-col items-center justify-center p-6 text-center">
+                <span class="text-4xl mb-2">${m.emoji}</span>
+                <span class="text-xl font-black text-white">${m.name}</span>
+                <span class="text-xs text-slate-300 mt-1">Klik "Load Foto" untuk ${m.photoFile}</span>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#1A242F] to-transparent"></div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-1.5 text-xs sm:text-[13px] leading-snug flex-1">
+              <div class="text-emerald-400 font-bold tracking-tight">${m.matchTag}</div>
+              <div class="text-slate-400 font-semibold">${m.year}</div>
+              <div class="pt-1 space-y-0.5 text-slate-200">
+                <div><span class="text-slate-400">Name:</span> ${m.fullName}</div>
+                <div><span class="text-slate-400">Stage Name:</span> <strong class="text-white">${m.name}</strong></div>
+                <div><span class="text-slate-400">Birthday:</span> ${m.birth}</div>
+                <div><span class="text-slate-400">Nationality:</span> ${m.nationality}</div>
+                <div><span class="text-slate-400">Height / Blood:</span> ${m.height} &bull; ${m.blood}</div>
+                <div><span class="text-slate-400">Zodiac / MBTI:</span> ${m.zodiac} &bull; ${m.mbti}</div>
+                <div><span class="text-slate-400">Emoji:</span> ${m.emoji}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.member-card-trigger').forEach((card) => {
+        card.addEventListener('click', () => {
+          const member = MEMBERS.find((m) => m.name === card.dataset.member);
+          if (member) openMemberModal(member);
+        });
+      });
+    }
+
+    // =========================================================================
+    // WATCHLIST & MODALS
+    // =========================================================================
+    function syncHeroWatchlistButton() {
+      const heroId = 'pl-mv-main';
+      const exists = state.watchlist.some((w) => w.id === heroId);
+      document.getElementById('heroWatchlistLabel').textContent = exists ? 'In Watchlist' : 'Add to Watchlist';
+    }
+
+    function toggleWatchlist(item) {
+      const idx = state.watchlist.findIndex((w) => w.id === item.id);
+      if (idx >= 0) {
+        state.watchlist.splice(idx, 1);
+        showToast(`Dihapus dari Watchlist: ${item.title}`);
+      } else {
+        state.watchlist.unshift({
+          id: item.id,
+          title: item.title,
+          badge: item.badge,
+          url: item.url,
+          embed: item.embed,
+        });
+        showToast(`Ditambahkan ke Watchlist: ${item.title}`);
+      }
+      saveWatchlist();
+      updateWatchlistUI();
+      renderAllRails();
+    }
+
+    function updateWatchlistUI() {
+      const count = state.watchlist.length;
+      document.getElementById('watchlistCount').textContent = String(count);
+      document.getElementById('drawerCountBadge').textContent = String(count);
+
+      const container = document.getElementById('watchlistItems');
+      if (!count) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400 text-sm space-y-2">
+            <p class="font-semibold text-slate-200">Watchlist kamu masih kosong.</p>
+            <p>Klik <span class="text-prime-cyan font-semibold">+ Watchlist</span> di kartu video atau Hero Banner.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.watchlist.map((item) => `
+        <div class="bg-prime-elevated border border-prime-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-prime-cyan font-bold">${item.badge}</span>
+            <p class="text-sm font-bold text-white truncate">${item.title}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-play-id="${item.id}"
+              class="watchlist-play text-xs font-bold bg-prime-cyan text-prime-bg px-2.5 py-1.5 rounded-lg cursor-pointer"
+            >
+              Play
+            </button>
+            <button
+              type="button"
+              data-remove-id="${item.id}"
+              class="watchlist-remove text-xs font-semibold text-rose-300 hover:text-rose-200 px-2 py-1.5 cursor-pointer"
+            >
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.watchlist-play').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = state.watchlist.find((w) => w.id === btn.dataset.playId);
+          if (found) {
+            closeWatchlistDrawer();
+            openVideoModal(found);
+          }
+        });
+      });
+
+      container.querySelectorAll('.watchlist-remove').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.watchlist = state.watchlist.filter((w) => w.id !== btn.dataset.removeId);
+          saveWatchlist();
+          updateWatchlistUI();
+          renderAllRails();
+        });
+      });
+    }
+
+    function openVideoModal(item) {
+      document.getElementById('videoModalCategory').textContent = item.badge || 'BE:PLAY';
+      document.getElementById('videoModalTitle').textContent = item.title;
+      document.getElementById('videoModalExternal').href = item.url;
+      document.getElementById('videoIframe').src = item.embed;
+
+      const modal = document.getElementById('videoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('videoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('videoIframe').src = '';
+    }
+
+    function openMemberModal(member) {
+      const src = getPhotoSrc(member.photoFile);
+      document.getElementById('memberModalName').textContent = `${member.name} — ${member.fullName}`;
+      document.getElementById('memberModalBody').innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-5">
+          <div class="w-full sm:w-44 aspect-[4/5] rounded-xl overflow-hidden bg-[#101820] border border-prime-border shrink-0">
+            <img src="${src}" alt="${member.name}" onerror="this.style.display='none'" class="w-full h-full object-cover object-top" />
+          </div>
+          <div class="flex-1 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-prime-elevated border border-prime-border rounded-xl p-3">
+                <span class="text-slate-400 block">Birthday</span>
+                <span class="font-bold text-white mt-0.5 block">${member.birth}</span>
+              </div>
+              <div class="bg-prime-elevated border border-prime-border rounded-xl p-3">
+                <span class="text-slate-400 block">Zodiac</span>
+                <span class="font-bold text-white mt-0.5 block">${member.zodiac}</span>
+              </div>
+              <div class="bg-prime-elevated border border-prime-border rounded-xl p-3">
+                <span class="text-slate-400 block">Height</span>
+                <span class="font-bold text-prime-cyan mt-0.5 block">${member.height}</span>
+              </div>
+              <div class="bg-prime-elevated border border-prime-border rounded-xl p-3">
+                <span class="text-slate-400 block">Blood / Emoji</span>
+                <span class="font-bold text-white mt-0.5 block">${member.blood} &bull; ${member.emoji}</span>
+              </div>
+            </div>
+            <div class="bg-prime-bg/70 border border-prime-border rounded-xl p-4 space-y-1.5">
+              <p class="text-xs uppercase tracking-wider text-prime-cyan font-bold">Role &amp; Fun Fact</p>
+              <p class="text-sm text-slate-100 leading-relaxed">${member.funFact}</p>
+              <p class="text-xs text-slate-400 pt-1">Asset: <code class="text-slate-200">${member.photoFile}</code></p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('memberModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('memberModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openWatchlistDrawer() {
+      const drawer = document.getElementById('watchlistDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeWatchlistDrawer() {
+      const drawer = document.getElementById('watchlistDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadWatchlist();
+      renderAllRails();
+      renderDiscography();
+      renderCastGrid();
+      updateWatchlistUI();
+
+      // Local photo upload helper
+      const photoInput = document.getElementById('localPhotoInput');
+      if (photoInput) {
+        photoInput.addEventListener('change', (e) => handleLocalPhotoUpload(e.target.files));
+      }
+
+      // Hero actions
+      document.getElementById('heroWatchBtn').addEventListener('click', () => {
+        openVideoModal(PLAYLIST_CARDS.mv[0]);
+      });
+
+      document.getElementById('heroWatchlistBtn').addEventListener('click', () => {
+        toggleWatchlist(PLAYLIST_CARDS.mv[0]);
+      });
+
+      // Search
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderAllRails();
+        });
+      }
+
+      // Modal & drawer controls
+      document.getElementById('closeVideoModal').addEventListener('click', closeVideoModal);
+      document.getElementById('videoModal').addEventListener('click', (e) => {
+        if (e.target.id === 'videoModal') closeVideoModal();
+      });
+
+      document.getElementById('closeMemberModal').addEventListener('click', closeMemberModal);
+      document.getElementById('memberModal').addEventListener('click', (e) => {
+        if (e.target.id === 'memberModal') closeMemberModal();
+      });
+
+      document.getElementById('openWatchlistBtn').addEventListener('click', openWatchlistDrawer);
+      document.getElementById('closeWatchlistBtn').addEventListener('click', closeWatchlistDrawer);
+      document.getElementById('doneWatchlistBtn').addEventListener('click', closeWatchlistDrawer);
+      document.getElementById('watchlistDrawer').addEventListener('click', (e) => {
+        if (e.target.id === 'watchlistDrawer') closeWatchlistDrawer();
+      });
+
+      document.getElementById('clearWatchlistBtn').addEventListener('click', () => {
+        state.watchlist = [];
+        saveWatchlist();
+        updateWatchlistUI();
+        renderAllRails();
+        showToast('Watchlist dikosongkan');
+      });
+
+      // Escape key closes modals/drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeVideoModal();
+          closeMemberModal();
+          closeWatchlistDrawer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
